@@ -150,7 +150,7 @@ export default function GetStartedPage() {
           <p className="font-sans text-sm font-light text-stone">
             🔒 Your information is secure and will never be shared with third parties.
           </p>
-          <div className="mt-8 flex items-center justify-center gap-12 font-sans text-sm font-light text-stone">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 font-sans text-sm font-light text-stone sm:gap-x-12">
             <div className="flex items-center gap-2">
               <svg className="h-5 w-5 text-cerulean" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
