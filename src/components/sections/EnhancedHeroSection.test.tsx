@@ -47,8 +47,14 @@ beforeEach(() => {
 });
 
 const SOURCE = readFileSync(
-  join(process.cwd(), 'src', 'components', 'sections', 'EnhancedHeroSection.tsx'),
-  'utf-8'
+  join(
+    process.cwd(),
+    'src',
+    'components',
+    'sections',
+    'EnhancedHeroSection.tsx',
+  ),
+  'utf-8',
 );
 
 /** The width the layout was measured at, and the viewport the owner reported. */
@@ -104,7 +110,7 @@ describe('the mobile photo band', () => {
     // Everything stretched over the whole photograph is a wash, and a wash is
     // what made Joey invisible on a phone.
     const washes = Array.from(band?.children ?? []).filter((child) =>
-      /(^|\s)inset-0(\s|$)/.test(child.className)
+      /(^|\s)inset-0(\s|$)/.test(child.className),
     );
     expect(washes).toHaveLength(2);
     for (const wash of washes) {
@@ -118,7 +124,8 @@ describe('the mobile photo band', () => {
     const band = heroImage(container).parentElement;
 
     const mobileOverlays = Array.from(band?.children ?? []).filter(
-      (child) => child.tagName === 'DIV' && !/(^|\s)hidden(\s|$)/.test(child.className)
+      (child) =>
+        child.tagName === 'DIV' && !/(^|\s)hidden(\s|$)/.test(child.className),
     );
     expect(mobileOverlays).toHaveLength(1);
 
@@ -144,7 +151,9 @@ describe('the mobile photo band', () => {
 describe('the content zone survived the split', () => {
   it('renders the RealScout search exactly once', () => {
     const { container } = render(<EnhancedHeroSection />);
-    expect(container.querySelectorAll('realscout-simple-search')).toHaveLength(1);
+    expect(container.querySelectorAll('realscout-simple-search')).toHaveLength(
+      1,
+    );
   });
 
   it('keeps one solid primary action and one outlined alternative', () => {
@@ -168,14 +177,20 @@ describe('the content zone survived the split', () => {
 
     expect(container.textContent).toContain(siteConfig.fullName);
     expect(container.textContent).toContain(siteConfig.tagline);
-    expect(container.querySelector(`a[href="tel:${siteConfig.contact.phone}"]`)).not.toBeNull();
-    expect(container.querySelector(`a[href="mailto:${siteConfig.contact.email}"]`)).not.toBeNull();
+    expect(
+      container.querySelector(`a[href="tel:${siteConfig.contact.phone}"]`),
+    ).not.toBeNull();
+    expect(
+      container.querySelector(`a[href="mailto:${siteConfig.contact.email}"]`),
+    ).not.toBeNull();
   });
 });
 
 describe('the hero declares no colour of its own', () => {
   it('has no hex literal and no black/white escape in any class list', () => {
-    const classLists = Array.from(SOURCE.matchAll(/className="([^"]*)"/g)).map(([, list]) => list);
+    const classLists = Array.from(SOURCE.matchAll(/className="([^"]*)"/g)).map(
+      ([, list]) => list,
+    );
 
     // Guards against the scan passing because the regex matched nothing.
     expect(classLists.length).toBeGreaterThan(10);
