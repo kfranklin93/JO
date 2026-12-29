@@ -94,6 +94,15 @@ export const appointments = pgTable(
 
     notes: text('notes'),
 
+    /**
+     * The Google Calendar event ID for this appointment, if one was created.
+     *
+     * Populated by the calendar sync after the row commits; null until then and
+     * whenever the sync is unconfigured or fails. Used by cancel() to delete
+     * the corresponding event when the booking is cancelled.
+     */
+    googleEventId: varchar('google_event_id'),
+
     canceledAt: timestamp('canceled_at'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),

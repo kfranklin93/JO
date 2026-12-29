@@ -63,6 +63,13 @@ const envSchema = z.object({
   // environment once BOOKING_LINK is set, then delete from here.
   CALENDLY_LINK: z.string().url().optional(),
   
+  // Google Calendar sync — service account credentials for push on booking/cancel.
+  // All optional: missing vars cause calendar sync to silently no-op rather than
+  // fail the booking itself.
+  GOOGLE_CALENDAR_ID: z.string().optional(),
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: z.string().optional(),
+  GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: z.string().optional(),
+
   // CRM Configuration
   LOFTY_API_BASE_URL: z.string().optional(),
   LOFTY_API_KEY: z.string().optional(),
@@ -157,6 +164,9 @@ export const env = envSchema.parse({
   TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER,
   BOOKING_LINK: process.env.BOOKING_LINK,
   CALENDLY_LINK: process.env.CALENDLY_LINK,
+  GOOGLE_CALENDAR_ID: process.env.GOOGLE_CALENDAR_ID,
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+  GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY,
   LOFTY_API_BASE_URL: process.env.LOFTY_API_BASE_URL,
   LOFTY_API_KEY: process.env.LOFTY_API_KEY,
   REALSCOUT_API_TOKEN: process.env.REALSCOUT_API_TOKEN,

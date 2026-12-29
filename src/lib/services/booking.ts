@@ -64,6 +64,7 @@ import {
   sendAppointmentConfirmation,
   type ConfirmationOutcome,
 } from '@/lib/services/email-service';
+import { createCalendarEvent, cancelCalendarEvent } from '@/lib/services/google-calendar';
 import { readLeadFormData, resolveLeadName, toLeadIntent } from '@/lib/services/lead-mapping';
 
 /** Postgres's code for a unique-constraint violation. */
@@ -377,6 +378,34 @@ async function confirm(
     );
   }
 
+  // Best-effort Google Calendar sync. Runs after emails so a slow Calendar API
+  // cannot delay the confirmation. A failure here is logged and ignored — the
+  // row is already committed and the booking is real either way.
+  try {
+    const googleEventId = await createCalendarEvent({
+      leadName: lead.name,
+      leadEmail: lead.email,
+      leadPhone: lead.phone,
+      intent: lead.intent,
+      startsAt: appointment.startsAt,
+      endsAt: appointment.endsAt,
+      channel: appointment.channel,
+      notes: lead.notes,
+    });
+
+    if (googleEventId) {
+      const now = new Date();
+      await db
+        .update(appointments)
+        .set({ googleEventId, updatedAt: now })
+        .where(eq(appointments.id, appointment.id));
+    } else {
+      console.log(`[booking] appointment ${appointment.id}: calendar sync skipped or failed`);
+    }
+  } catch (err) {
+    console.error(`[booking] appointment ${appointment.id}: calendar sync threw:`, err);
+  }
+
   return { confirmation, joeyNotified };
 }
 
@@ -433,6 +462,16 @@ async function existingFor(
 export async function cancel(appointmentId: string): Promise<boolean> {
   const now = new Date();
 
+  // Read the existing appointment first so we have the googleEventId for the
+  // Calendar sync after the status update commits.
+  const [existing] = await db
+    .select({ googleEventId: appointments.googleEventId })
+    .from(appointments)
+    .where(
+      and(eq(appointments.id, appointmentId), eq(appointments.status, 'scheduled')),
+    )
+    .limit(1);
+
   const updated = await db
     .update(appointments)
     .set({ status: 'canceled', canceledAt: now, updatedAt: now })
@@ -441,7 +480,26 @@ export async function cancel(appointmentId: string): Promise<boolean> {
     )
     .returning({ id: appointments.id });
 
-  return updated.length > 0;
+  if (updated.length === 0) return false;
+
+  // Best-effort Google Calendar cancellation. Failure is logged, not fatal.
+  if (existing?.googleEventId) {
+    try {
+      const ok = await cancelCalendarEvent(existing.googleEventId);
+      if (!ok) {
+        console.error(
+          `[booking] appointment ${appointmentId}: calendar event cancellation failed`,
+        );
+      }
+    } catch (err) {
+      console.error(
+        `[booking] appointment ${appointmentId}: cancelCalendarEvent threw:`,
+        err,
+      );
+    }
+  }
+
+  return true;
 }
 
 /** A booking as the dashboard and the assistant render it. */
