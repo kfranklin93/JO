@@ -24,8 +24,8 @@ vi.mock('@/config/env', () => ({ env: testEnv }));
 // Helpers
 // ---------------------------------------------------------------------------
 
-const CALENDAR_ID = 'gowithjoeyo@gmail.com';
-const SA_EMAIL = 'joeyo-booking-calendar@lyrical-caster-513614-b3.iam.gserviceaccount.com';
+const CALENDAR_ID = 'calendar-under-test@example.com';
+const SA_EMAIL = 'test-sa@fake-project.iam.gserviceaccount.com';
 const SA_KEY = '-----BEGIN PRIVATE KEY-----\nFAKEKEYBODY\n-----END PRIVATE KEY-----\n';
 const ACCESS_TOKEN = 'fake-access-token-for-tests';
 const EVENT_ID = 'google-event-id-abc123';
